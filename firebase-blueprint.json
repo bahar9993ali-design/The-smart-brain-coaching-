@@ -1,0 +1,266 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Faculty profile displayed in the academy faculty gallery and managed by admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Teacher full name or slot title."
+        },
+        "subjectLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Short subject badge label such as ENGLISH EXPERT."
+        },
+        "subjectColor": {
+          "type": "string",
+          "enum": ["blue", "purple", "emerald", "amber", "rose", "cyan"],
+          "description": "Badge color variant for the teacher subject label."
+        },
+        "experience": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Experience label such as 10 Years Experience."
+        },
+        "shortBio": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 260,
+          "description": "Short italic tagline shown on the teacher card."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+",
+          "description": "Optional HTTPS image URL for the teacher photo."
+        },
+        "isSlotEmpty": {
+          "type": "boolean",
+          "description": "Whether this faculty card represents an open slot awaiting assignment."
+        },
+        "experienceDetails": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Detailed background answering Experience Kya Hai."
+        },
+        "teachingStyle": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Explanation answering Kis Tarah Parhata Hai."
+        },
+        "classesTaught": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Classes taught answering Kis Class Ko Parhata Hai."
+        },
+        "studentResults": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Student achievements answering Uske Students Ke Results."
+        },
+        "videoMessage": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Short written note or message to students."
+        },
+        "videoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^$|^https://.+",
+          "description": "Optional HTTPS YouTube or video URL."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when record was last updated."
+        }
+      },
+      "required": [
+        "name",
+        "subjectLabel",
+        "subjectColor",
+        "experience",
+        "shortBio",
+        "photoUrl",
+        "isSlotEmpty",
+        "experienceDetails",
+        "teachingStyle",
+        "classesTaught",
+        "studentResults",
+        "videoMessage",
+        "videoUrl",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Subject": {
+      "title": "Subject",
+      "description": "Academic subject card displayed in the subjects section and selectable in admissions.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Subject name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 240,
+          "description": "Tagline and brief description for the subject card."
+        },
+        "iconKey": {
+          "type": "string",
+          "enum": ["atom", "flask", "dna", "calculator", "book", "feather", "compass", "cpu", "landmark"],
+          "description": "Lucide icon identifier rendered on the card."
+        },
+        "accentColor": {
+          "type": "string",
+          "enum": ["blue", "purple", "emerald", "amber", "rose", "cyan", "indigo", "gold"],
+          "description": "Accent styling token for the subject card."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index (0 to 1000)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["name", "description", "iconKey", "accentColor", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Application": {
+      "title": "Application",
+      "description": "Student admission application containing PII readable strictly by authorized admins.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Student full name."
+        },
+        "fatherName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Father full name."
+        },
+        "whatsapp": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{10,20}$",
+          "description": "Student WhatsApp number."
+        },
+        "classLevel": {
+          "type": "string",
+          "enum": ["9", "10", "1st Year", "2nd Year", "MDCAT", "ETEA", "Spoken English"],
+          "description": "Selected class or exam preparation track."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "List of 1 to 15 selected subjects."
+        },
+        "address": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 300,
+          "description": "Student residential address."
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Optional note or message from the student."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Contacted", "Admitted"],
+          "description": "Admission review workflow status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of submission."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update."
+        }
+      },
+      "required": [
+        "studentName",
+        "fatherName",
+        "whatsapp",
+        "classLevel",
+        "subjects",
+        "address",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin role document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified email address of the admin."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Publicly viewable faculty catalog managed solely by verified admins."
+    },
+    "/subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/Subject" },
+      "description": "Publicly viewable subject catalog managed solely by verified admins."
+    },
+    "/applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/Application" },
+      "description": "Student admission applications; public create-only with strict validation, admin-only read/update/delete."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin membership lookup table; client writes strictly forbidden."
+    }
+  }
+}

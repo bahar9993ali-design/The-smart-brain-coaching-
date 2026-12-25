@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminEmail() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'bahar9993ali@gmail.com';
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isVerifiedAdminEmail()
+        || (
+          request.auth.token.email_verified == true
+          && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    function isSafeHttpsOrEmpty(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == '' || val.matches('^https://.+'));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidTeacher(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.subjectLabel is string && data.subjectLabel.size() >= 2 && data.subjectLabel.size() <= 80
+        && data.subjectColor is string && data.subjectColor in ['blue', 'purple', 'emerald', 'amber', 'rose', 'cyan']
+        && data.experience is string && data.experience.size() >= 2 && data.experience.size() <= 80
+        && data.shortBio is string && data.shortBio.size() >= 2 && data.shortBio.size() <= 260
+        && isSafeHttpsOrEmpty(data.photoUrl, 500)
+        && data.isSlotEmpty is bool
+        && data.experienceDetails is string && data.experienceDetails.size() <= 800
+        && data.teachingStyle is string && data.teachingStyle.size() <= 800
+        && data.classesTaught is string && data.classesTaught.size() <= 300
+        && data.studentResults is string && data.studentResults.size() <= 800
+        && data.videoMessage is string && data.videoMessage.size() <= 800
+        && isSafeHttpsOrEmpty(data.videoUrl, 500)
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactTeacherKeys(data) {
+      let keys = [
+        'name', 'subjectLabel', 'subjectColor', 'experience', 'shortBio',
+        'photoUrl', 'isSlotEmpty', 'experienceDetails', 'teachingStyle',
+        'classesTaught', 'studentResults', 'videoMessage', 'videoUrl',
+        'sortOrder', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    function isValidSubject(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.description is string && data.description.size() >= 2 && data.description.size() <= 240
+        && data.iconKey is string && data.iconKey in ['atom', 'flask', 'dna', 'calculator', 'book', 'feather', 'compass', 'cpu', 'landmark']
+        && data.accentColor is string && data.accentColor in ['blue', 'purple', 'emerald', 'amber', 'rose', 'cyan', 'indigo', 'gold']
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactSubjectKeys(data) {
+      let keys = ['name', 'description', 'iconKey', 'accentColor', 'sortOrder', 'createdAt', 'updatedAt'];
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    function isValidApplication(data) {
+      return data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100
+        && data.fatherName is string && data.fatherName.size() >= 2 && data.fatherName.size() <= 100
+        && data.whatsapp is string && data.whatsapp.size() >= 10 && data.whatsapp.size() <= 20 && data.whatsapp.matches('^[0-9+\\-\\s]{10,20}$')
+        && data.classLevel is string && data.classLevel in ['9', '10', '1st Year', '2nd Year', 'MDCAT', 'ETEA', 'Spoken English']
+        && data.subjects is list && data.subjects.size() >= 1 && data.subjects.size() <= 15 && data.subjects[0] is string && data.subjects[0].size() <= 80
+        && data.address is string && data.address.size() >= 3 && data.address.size() <= 300
+        && data.message is string && data.message.size() <= 800
+        && data.status is string && data.status in ['Pending', 'Contacted', 'Admitted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function hasExactApplicationKeys(data) {
+      let keys = [
+        'studentName', 'fatherName', 'whatsapp', 'classLevel',
+        'subjects', 'address', 'message', 'status', 'createdAt', 'updatedAt'
+      ];
+      return data.keys().hasAll(keys) && data.keys().hasOnly(keys);
+    }
+
+    // --- Collection: /teachers/{teacherId} (Public catalog, Admin write) ---
+    match /teachers/{teacherId} {
+      allow get: if isValidId(teacherId);
+      allow list: if resource.data.sortOrder >= 0 && resource.data.sortOrder <= 1000;
+      allow create: if isValidId(teacherId)
+        && isValidTeacher(incoming())
+        && hasExactTeacherKeys(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidTeacher(incoming())
+        && isValidId(teacherId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'subjectLabel', 'subjectColor', 'experience', 'shortBio',
+          'photoUrl', 'isSlotEmpty', 'experienceDetails', 'teachingStyle',
+          'classesTaught', 'studentResults', 'videoMessage', 'videoUrl',
+          'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(teacherId) && isAdmin();
+    }
+
+    // --- Collection: /subjects/{subjectId} (Public catalog, Admin write) ---
+    match /subjects/{subjectId} {
+      allow get: if isValidId(subjectId);
+      allow list: if resource.data.sortOrder >= 0 && resource.data.sortOrder <= 1000;
+      allow create: if isValidId(subjectId)
+        && isValidSubject(incoming())
+        && hasExactSubjectKeys(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidSubject(incoming())
+        && isValidId(subjectId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'iconKey', 'accentColor', 'sortOrder', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(subjectId) && isAdmin();
+    }
+
+    // --- Collection: /applications/{applicationId} (PII: Public create-only, Admin read/update/delete) ---
+    match /applications/{applicationId} {
+      allow get: if isValidId(applicationId) && isAdmin();
+      allow list: if isAdmin() && resource.data.status in ['Pending', 'Contacted', 'Admitted'];
+      allow create: if isValidId(applicationId)
+        && isValidApplication(incoming())
+        && hasExactApplicationKeys(incoming())
+        && incoming().status == 'Pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidApplication(incoming())
+        && isValidId(applicationId)
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // --- Collection: /admins/{uid} (Read self only, no client writes) ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+  }
+}
