@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 import {
   ArrowRight,
   Calendar,
@@ -13,11 +13,8 @@ import {
   Phone,
   X,
 } from 'lucide-react';
+import { AdminDashboardModal } from './components/AdminDashboardModal';
 import { AdmissionForm } from './components/AdmissionForm';
-
-const AdminDashboardModal = lazy(() =>
-  import('./components/AdminDashboardModal').then((m) => ({ default: m.AdminDashboardModal }))
-);
 import { SafeImage } from './components/SafeImage';
 import { SectionErrorBoundary } from './components/SectionErrorBoundary';
 import {
@@ -641,23 +638,21 @@ export default function App() {
         />
       )}
 
-      {/* Admin Dashboard Modal (lazy-loaded on click) */}
+      {/* Admin Dashboard Modal */}
       {adminOpen && (
-        <Suspense fallback={null}>
-          <AdminDashboardModal
-            open={adminOpen}
-            onClose={() => setAdminOpen(false)}
-            teachers={teachers}
-            subjects={subjects}
-            gallery={gallery}
-            homeConfig={homeConfig}
-            applications={applications}
-            onSaveTeachers={handleSaveTeachers}
-            onSaveGallery={handleSaveGallery}
-            onSaveHomeConfig={handleSaveHomeConfig}
-            onSaveApplications={handleSaveApplications}
-          />
-        </Suspense>
+        <AdminDashboardModal
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          teachers={teachers}
+          subjects={subjects}
+          gallery={gallery}
+          homeConfig={homeConfig}
+          applications={applications}
+          onSaveTeachers={handleSaveTeachers}
+          onSaveGallery={handleSaveGallery}
+          onSaveHomeConfig={handleSaveHomeConfig}
+          onSaveApplications={handleSaveApplications}
+        />
       )}
     </div>
   );
