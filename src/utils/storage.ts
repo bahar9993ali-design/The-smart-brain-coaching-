@@ -84,9 +84,20 @@ export function saveGallery(items: GalleryItem[]): boolean {
 export function loadHomeConfig(): HomeConfig {
   const saved = readJson<Partial<HomeConfig> | null>(KEYS.homeConfig, null);
   if (!saved) return DEFAULT_HOME_CONFIG;
+  const upgradeName = (value?: string): string | undefined =>
+    typeof value === 'string' ? value.replace(/The Smart Brain(?!s)\b/g, 'The Smart Brains') : value;
+  const upgradeFacebookUrl = (value?: string): string | undefined =>
+    typeof value === 'string'
+      ? value
+          .replace(/The%20Smart%20Brain(?!s)(?=%20|$)/g, 'The%20Smart%20Brains')
+          .replace(/The Smart Brain(?!s)\b/g, 'The Smart Brains')
+      : value;
   return {
     ...DEFAULT_HOME_CONFIG,
     ...saved,
+    academyName: upgradeName(saved.academyName) ?? DEFAULT_HOME_CONFIG.academyName,
+    shortName: upgradeName(saved.shortName) ?? DEFAULT_HOME_CONFIG.shortName,
+    facebookUrl: upgradeFacebookUrl(saved.facebookUrl) ?? DEFAULT_HOME_CONFIG.facebookUrl,
     highlights:
       Array.isArray(saved.highlights) && saved.highlights.length > 0
         ? saved.highlights

@@ -7,8 +7,8 @@ import type {
 } from '../types';
 
 export const DEFAULT_HOME_CONFIG: HomeConfig = {
-  academyName: 'The Smart Brain Coaching Academy Alpurai',
-  shortName: 'The Smart Brain',
+  academyName: 'The Smart Brains Coaching Academy Alpurai',
+  shortName: 'The Smart Brains',
   tagline: 'A New Beginning With Smart Brains! Learn, Grow, Succeed!',
   admissionsHeadline: 'Admissions Open For New Session',
   admissionsSubtext: 'Reserve your seat today for fresh classes from Class 6th to F.Sc.',
@@ -28,7 +28,7 @@ export const DEFAULT_HOME_CONFIG: HomeConfig = {
   whatsappInternational: '923402849798',
   address: 'College Road, Alpurai, Above Excise Police Station',
   facebookUrl:
-    'https://www.facebook.com/search/top?q=The%20Smart%20Brain%20Coaching%20Academy%20Alpurai',
+    'https://www.facebook.com/search/top?q=The%20Smart%20Brains%20Coaching%20Academy%20Alpurai',
 };
 
 export const CLASS_OPTIONS: ClassLevel[] = [
